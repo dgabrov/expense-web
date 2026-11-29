@@ -1,6 +1,16 @@
 import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import type {EditTransaction, Group, Transaction} from "../data.ts";
 
+// the search fields of the transactions page, kept as typed
+export interface TransactionFilter {
+    search: string
+    dateFrom: string
+    dateTo: string
+    amountFrom: string
+    amountTo: string
+    accountFilter: string
+}
+
 export interface BusinessStore {
     version: string
     group: Group | null
@@ -9,6 +19,7 @@ export interface BusinessStore {
     transactions: Transaction[]
     assignTransactions: Transaction[]
     selected: string[]
+    transactionFilter: TransactionFilter
 }
 
 const initialState : BusinessStore = {
@@ -18,7 +29,20 @@ const initialState : BusinessStore = {
     editTransaction: {adding: true, id: ''},
     transactions: [],
     assignTransactions: [],
-    selected: []
+    selected: [],
+    transactionFilter: {
+        search: '',
+        dateFrom: '',
+        dateTo: '',
+        amountFrom: '',
+        amountTo: '',
+        accountFilter: ''
+    }
+}
+
+// only the given fields change, the others keep their values
+const setTransactionFilterImpl = (store: BusinessStore, data: PayloadAction<Partial<TransactionFilter>>) => {
+    Object.assign(store.transactionFilter, data.payload)
 }
 
 const setVersionImpl = (store: BusinessStore, data: PayloadAction<string>)=> {
@@ -89,8 +113,8 @@ export const businessReducer = createSlice({
         addTransaction: addTransactionImpl,
         updateTransaction: updateTransactionImpl,
         deleteTransactions: deleteTransactionsImpl,
-        setSelectedTransactions: setSelectedTransactionsImpl
-
+        setSelectedTransactions: setSelectedTransactionsImpl,
+        setTransactionFilter: setTransactionFilterImpl,
     }
 })
 
@@ -105,5 +129,6 @@ export const {
     addTransaction,
     updateTransaction,
     deleteTransactions,
-    setSelectedTransactions
+    setSelectedTransactions,
+    setTransactionFilter
 } = businessReducer.actions
