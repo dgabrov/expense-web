@@ -8,6 +8,11 @@ export const formatDate = (date: string) => {
     return `${monthLabels[month - 1]} ${day}, ${year}`
 }
 
+// Whole numbers with thousands separators, e.g. 1234.56 -> "1,235"
+export const formatWholeAmount = (amount: number): string => {
+    return amount.toLocaleString('en-US', {maximumFractionDigits: 0})
+}
+
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

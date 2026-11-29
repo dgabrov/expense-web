@@ -1,6 +1,7 @@
 import {Fragment} from "react";
 import type {Category, Group} from "../../data.ts";
 import type {ReportCategoryResponse} from "./report-data.ts";
+import {formatWholeAmount} from "../../util/util.ts";
 
 type ReportCategoryProps = {
     categoryReport: ReportCategoryResponse
@@ -19,7 +20,6 @@ const monthLabel = (key: number) => `${MONTH_NAMES[key % 12]} ${Math.floor(key /
 
 type Row = {
     id: string
-    group: string
     category: string
     values: number[]
     total: number
@@ -62,14 +62,15 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
         amounts.set(item.categoryId, byMonth)
     }
 
-    const makeRow = (id: string, group: string, category: string): Row => {
+    const makeRow = (id: string, category: string): Row => {
         const byMonth = amounts.get(id)
-        const values = months.map((key) => byMonth?.get(key) ?? 0)
+        // each cell is rounded to whole units first, so the totals are sums of the displayed values
+        const values = months.map((key) => Math.round(byMonth?.get(key) ?? 0))
         const total = values.reduce((sum, value) => sum + value, 0)
-        // average over all months in the range; zero when there are no months to divide by
-        const average = months.length === 0 ? 0 : total / months.length
+        // average over all months in the range, rounded like the cells; zero when there are no months to divide by
+        const average = months.length === 0 ? 0 : Math.round(total / months.length)
 
-        return {id, group, category, values, total, average}
+        return {id, category, values, total, average}
     }
 
     // one block per group, listing all of its categories; entries without a category get their own block
@@ -77,10 +78,10 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
         group: group.name,
         rows: categories
             .filter((category) => category.groupId === group.id)
-            .map((category) => makeRow(category.id, group.name, category.name)),
+            .map((category) => makeRow(category.id, category.name)),
     }))
     if (items.some((item) => item.categoryId === '')) {
-        blocks.push({group: 'No group', rows: [makeRow('', 'No group', 'No category')]})
+        blocks.push({group: 'No group', rows: [makeRow('', 'No category')]})
     }
 
     // rows that are zero in every month are hidden, and a group left with no rows is hidden too
@@ -92,12 +93,13 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
     const sumRows = (rows: Row[]) => {
         const values = months.map((_, index) => rows.reduce((sum, row) => sum + row.values[index], 0))
         const total = values.reduce((sum, value) => sum + value, 0)
-        const average = months.length === 0 ? 0 : total / months.length
+        const average = months.length === 0 ? 0 : Math.round(total / months.length)
 
         return {values, total, average}
     }
 
-    const columnCount = 2 + months.length + 2
+    // category, one column per month, total and average
+    const columnCount = 1 + months.length + 2
     const allRows = visibleBlocks.flatMap((block) => block.rows)
     const grand = sumRows(allRows)
 
@@ -105,10 +107,9 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
         <table>
             <thead>
             <tr>
-                <td>Group</td>
                 <td>Category</td>
                 {months.map((key) => <td className="num" key={key}>{monthLabel(key)}</td>)}
-                <td className="num">Total</td>
+                <td className="num total-col">Total</td>
                 <td className="num">Average</td>
             </tr>
             </thead>
@@ -118,9 +119,9 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
 
                 return (
                     <Fragment key={blockIndex}>
+                        <tr className="group-header"><td colSpan={columnCount}>Group: {block.group}</td></tr>
                         {block.rows.map((row) => (
                             <tr key={row.id}>
-                                <td>{row.group}</td>
                                 <td>{row.category}</td>
                                 {row.values.map((value, index) => (
                                     <td className="num" key={months[index]}>
@@ -128,19 +129,18 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
                                             e.preventDefault()
                                             // inverse of monthKey: year is the quotient, month the remainder plus one
                                             onValueClick((months[index] % 12) + 1, Math.floor(months[index] / 12), row.id)
-                                        }}>{value.toFixed(2)}</a>
+                                        }}>{formatWholeAmount(value)}</a>
                                     </td>
                                 ))}
-                                <td className="num">{row.total.toFixed(2)}</td>
-                                <td className="num">{row.average.toFixed(2)}</td>
+                                <td className="num total-col">{formatWholeAmount(row.total)}</td>
+                                <td className="num">{formatWholeAmount(row.average)}</td>
                             </tr>
                         ))}
-                        <tr style={{fontWeight: 600}}>
-                            <td>{block.group}</td>
+                        <tr className="subtotal-row">
                             <td>Total</td>
-                            {groupSum.values.map((value, index) => <td className="num" key={months[index]}>{value.toFixed(2)}</td>)}
-                            <td className="num">{groupSum.total.toFixed(2)}</td>
-                            <td className="num">{groupSum.average.toFixed(2)}</td>
+                            {groupSum.values.map((value, index) => <td className="num" key={months[index]}>{formatWholeAmount(value)}</td>)}
+                            <td className="num total-col">{formatWholeAmount(groupSum.total)}</td>
+                            <td className="num">{formatWholeAmount(groupSum.average)}</td>
                         </tr>
                         <tr><td colSpan={columnCount}>&nbsp;</td></tr>
                     </Fragment>
@@ -149,10 +149,10 @@ const ReportCategory = ({categoryReport, groups, categories, onValueClick}: Repo
             </tbody>
             <tfoot>
             <tr>
-                <td colSpan={2}>Total</td>
-                {grand.values.map((value, index) => <td className="num" key={months[index]}>{value.toFixed(2)}</td>)}
-                <td className="num">{grand.total.toFixed(2)}</td>
-                <td className="num">{grand.average.toFixed(2)}</td>
+                <td>Total</td>
+                {grand.values.map((value, index) => <td className="num" key={months[index]}>{formatWholeAmount(value)}</td>)}
+                <td className="num">{formatWholeAmount(grand.total)}</td>
+                <td className="num">{formatWholeAmount(grand.average)}</td>
             </tr>
             </tfoot>
         </table>

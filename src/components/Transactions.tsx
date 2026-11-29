@@ -1,5 +1,5 @@
 import {useAppDispatch, useAppSelector} from "../reducer/store.ts";
-import {setAssignTransactions, setDeleteTransactions, setEditTransaction, setSelectedTransactions, setTransactions} from "../reducer/business.ts";
+import {setAssignTransactions, setDeleteTransactions, setEditTransaction, setSelectedTransactions, setTransactionFilter, setTransactions} from "../reducer/business.ts";
 import {useEffect, useState, type MouseEvent} from "react";
 import {Location} from "../data.ts";
 import type {Account, CompleteGroup, SearchData} from "../data.ts";
@@ -16,12 +16,7 @@ export const Transactions = () => {
     const [accounts, setAccounts] = useState<Account[]>([])
     const [completeGroups, setCompleteGroups] = useState<CompleteGroup[]>([])
 
-    const [search, setSearch] = useState('')
-    const [dateFrom, setDateFrom] = useState('')
-    const [dateTo, setDateTo] = useState('')
-    const [amountFrom, setAmountFrom] = useState('')
-    const [amountTo, setAmountTo] = useState('')
-    const [accountFilter, setAccountFilter] = useState('')
+    const {search, dateFrom, dateTo, amountFrom, amountTo, accountFilter} = useAppSelector((store) => store.business.transactionFilter)
 
     useEffect(() => {
         getServr().getAccounts().then((list) => setAccounts(list))
@@ -128,27 +123,27 @@ export const Transactions = () => {
             <div className="search-filters">
                 <div className="search-field">
                     <label>Search:</label>
-                    <input type="text" placeholder="Search transactions" value={search} onChange={(e) => setSearch(e.target.value)}/>
+                    <input type="text" placeholder="Search transactions" value={search} onChange={(e) => dispatch(setTransactionFilter({search: e.target.value}))}/>
                 </div>
                 <div className="search-field search-field-range">
                     <label>Date:</label>
                     <div className="input-range">
-                        <input type="text" placeholder="From" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}/>
+                        <input type="text" placeholder="From" value={dateFrom} onChange={(e) => dispatch(setTransactionFilter({dateFrom: e.target.value}))}/>
                         <span>-</span>
-                        <input type="text" placeholder="To" value={dateTo} onChange={(e) => setDateTo(e.target.value)}/>
+                        <input type="text" placeholder="To" value={dateTo} onChange={(e) => dispatch(setTransactionFilter({dateTo: e.target.value}))}/>
                     </div>
                 </div>
                 <div className="search-field search-field-range">
                     <label>Amount:</label>
                     <div className="input-range">
-                        <input type="text" placeholder="From" value={amountFrom} onChange={(e) => setAmountFrom(e.target.value)}/>
+                        <input type="text" placeholder="From" value={amountFrom} onChange={(e) => dispatch(setTransactionFilter({amountFrom: e.target.value}))}/>
                         <span>-</span>
-                        <input type="text" placeholder="To" value={amountTo} onChange={(e) => setAmountTo(e.target.value)}/>
+                        <input type="text" placeholder="To" value={amountTo} onChange={(e) => dispatch(setTransactionFilter({amountTo: e.target.value}))}/>
                     </div>
                 </div>
                 <div className="search-field">
                     <label>Account:</label>
-                    <select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
+                    <select value={accountFilter} onChange={(e) => dispatch(setTransactionFilter({accountFilter: e.target.value}))}>
                         <option value={''}>Please select account</option>
                         {accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}
                     </select>
@@ -169,7 +164,7 @@ export const Transactions = () => {
                     <td><input type="checkbox" checked={allSelected} onChange={toggleAll}/></td>
                     <td>Account</td>
                     <td>Date</td>
-                    <td>Amount</td>
+                    <td className="num">Amount</td>
                     <td>Name</td>
                     <td>Category</td>
                     <td>Edit</td>
@@ -182,7 +177,7 @@ export const Transactions = () => {
                         <td><input type="checkbox" checked={selected.includes(transaction.id)} onChange={() => toggleOne(transaction.id)}/></td>
                         <td>{accountName(transaction.accountId)}</td>
                         <td>{formatDate(transaction.date)}</td>
-                        <td>{transaction.amount.toFixed(2)}</td>
+                        <td className="num">{transaction.amount.toFixed(2)}</td>
                         <td>{transaction.name}</td>
                         <td>{getCategoryName(transaction.categoryId, completeGroups)}</td>
                         <td><a href='#' onClick={editTransaction(transaction.id)}>edit</a></td>

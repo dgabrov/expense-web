@@ -1,5 +1,6 @@
 import type {Group} from "../../data.ts";
 import type {ReportGroupResponse} from "./report-data.ts";
+import {formatWholeAmount} from "../../util/util.ts";
 
 type ReportGroupProps = {
     groupReport: ReportGroupResponse
@@ -62,10 +63,11 @@ const ReportGroup = ({groupReport, groups, onValueClick}: ReportGroupProps) => {
 
     const rows: Row[] = rowSources.map((source) => {
         const byMonth = amounts.get(source.id)
-        const values = months.map((key) => byMonth?.get(key) ?? 0)
+        // each cell is rounded to whole units first, so the totals are sums of the displayed values
+        const values = months.map((key) => Math.round(byMonth?.get(key) ?? 0))
         const total = values.reduce((sum, value) => sum + value, 0)
-        // average over all months in the range; zero when there are no months to divide by
-        const average = months.length === 0 ? 0 : total / months.length
+        // average over all months in the range, rounded like the cells; zero when there are no months to divide by
+        const average = months.length === 0 ? 0 : Math.round(total / months.length)
 
         return {id: source.id, name: source.name, values, total, average}
     }).filter((row) => row.values.some((value) => value !== 0))
@@ -81,7 +83,7 @@ const ReportGroup = ({groupReport, groups, onValueClick}: ReportGroupProps) => {
             <tr>
                 <td>Group</td>
                 {months.map((key) => <td className="num" key={key}>{monthLabel(key)}</td>)}
-                <td className="num">Total</td>
+                <td className="num total-col">Total</td>
                 <td className="num">Average</td>
             </tr>
             </thead>
@@ -95,20 +97,20 @@ const ReportGroup = ({groupReport, groups, onValueClick}: ReportGroupProps) => {
                                 e.preventDefault()
                                 // inverse of monthKey: year is the quotient, month the remainder plus one
                                 onValueClick((months[index] % 12) + 1, Math.floor(months[index] / 12), row.id)
-                            }}>{value.toFixed(2)}</a>
+                            }}>{formatWholeAmount(value)}</a>
                         </td>
                     ))}
-                    <td className="num">{row.total.toFixed(2)}</td>
-                    <td className="num">{row.average.toFixed(2)}</td>
+                    <td className="num total-col">{formatWholeAmount(row.total)}</td>
+                    <td className="num">{formatWholeAmount(row.average)}</td>
                 </tr>
             ))}
             </tbody>
             <tfoot>
             <tr>
                 <td>Total</td>
-                {columnSums.map((sum, index) => <td className="num" key={months[index]}>{sum.toFixed(2)}</td>)}
-                <td className="num">{totalSum.toFixed(2)}</td>
-                <td className="num">{averageSum.toFixed(2)}</td>
+                {columnSums.map((sum, index) => <td className="num" key={months[index]}>{formatWholeAmount(sum)}</td>)}
+                <td className="num">{formatWholeAmount(totalSum)}</td>
+                <td className="num">{formatWholeAmount(averageSum)}</td>
             </tr>
             </tfoot>
         </table>

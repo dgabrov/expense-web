@@ -531,7 +531,7 @@ table thead tr {
 }
 
 table thead td {
-  padding: 12px;
+  padding: 6px;
   font-weight: 600;
   text-align: left;
   font-size: 0.95rem;
@@ -548,13 +548,29 @@ table tbody tr:hover {
 
 table tbody td,
 table tfoot td {
-  padding: 12px;
+  padding: 6px;
   font-size: 0.95rem;
 }
 
 /* Numeric cells in tables: right-aligned, also overrides the left-aligned header default */
 .num {
   text-align: right;
+}
+
+/* Totals: the Total column and the final total row are bold */
+.total-col,
+table tfoot td {
+  font-weight: 700;
+}
+
+/* Group subtotal rows in the category report */
+.subtotal-row td {
+  font-weight: 600;
+}
+
+/* Group title rows in the category report */
+.group-header td {
+  font-weight: 700;
 }
 
 input[type="checkbox"] {

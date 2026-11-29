@@ -2,11 +2,13 @@ import {configureStore} from "@reduxjs/toolkit";
 import {headerReducer} from "./header.ts";
 import {useDispatch, useSelector} from "react-redux";
 import {businessReducer} from "./business.ts";
+import {reportsReducer} from "./reports.ts";
 
 export const store = configureStore({
     reducer: {
         header: headerReducer.reducer,
-        business: businessReducer.reducer
+        business: businessReducer.reducer,
+        reports: reportsReducer.reducer
     }
 })
 

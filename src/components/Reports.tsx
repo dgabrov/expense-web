@@ -12,13 +12,12 @@ import type {
     ReportListResponse,
     ReportRequest
 } from "./reports/report-data.ts";
-import {useAppDispatch} from "../reducer/store.ts";
+import {useAppDispatch, useAppSelector} from "../reducer/store.ts";
+import {setReportFilter, type ReportType} from "../reducer/reports.ts";
 import {setSelectedTransactions, setTransactions} from "../reducer/business.ts";
 import {addError, setLocation} from "../reducer/header.ts";
 import {getServr} from "../server/servr.ts";
 import {processError} from "../util/util.ts";
-
-type ReportType = "group" | "category" | "last" | "list"
 
 const reportTypes: {id: ReportType, caption: string}[] = [
     {id: "group", caption: "Group"},
@@ -85,12 +84,7 @@ export const Reports = () => {
         load()
     }, [dispatch])
 
-    const [startMonth, setStartMonth] = useState('')
-    const [startYear, setStartYear] = useState('')
-    const [endMonth, setEndMonth] = useState('')
-    const [endYear, setEndYear] = useState('')
-    const [excludeNone, setExcludeNone] = useState(false)
-    const [reportType, setReportType] = useState<ReportType>("group")
+    const {startMonth, startYear, endMonth, endYear, excludeNone, reportType} = useAppSelector((store) => store.reports)
 
     const [lastReport, setLastReport] = useState<ReportLastResponse[]>([])
     const [groupReport, setGroupReport] = useState<ReportGroupResponse>({items: []})
@@ -105,6 +99,27 @@ export const Reports = () => {
         const end = endGiven ? parseFilter("end", endMonth, endYear) : null
 
         return {Start: start, End: end, ExcludeNone: excludeNone}
+    }
+
+    // starts the range in January of the given year and sets its end as given
+    const setYearRange = (year: number, endMonthValue: string, endYearValue: string) => {
+        dispatch(setReportFilter({
+            startMonth: '1',
+            startYear: String(year),
+            endMonth: endMonthValue,
+            endYear: endYearValue,
+        }))
+    }
+
+    // year-to-date: January of the current year, no end
+    const setCurrentYear = () => {
+        setYearRange(new Date().getFullYear(), '', '')
+    }
+
+    // January to December of the previous year
+    const setPreviousYear = () => {
+        const previousYear = new Date().getFullYear() - 1
+        setYearRange(previousYear, '12', String(previousYear))
     }
 
     const submit = async () => {
@@ -160,38 +175,40 @@ export const Reports = () => {
                 <div className="search-field search-field-range">
                     <label>Start:</label>
                     <div className="input-range">
-                        <select value={startMonth} onChange={(e) => setStartMonth(e.target.value)}>
+                        <select value={startMonth} onChange={(e) => dispatch(setReportFilter({startMonth: e.target.value}))}>
                             <option value={''}>Month</option>
                             {months.map((month) => <option key={month.id} value={month.id}>{month.caption}</option>)}
                         </select>
-                        <input type="text" placeholder="Year" value={startYear} onChange={(e) => setStartYear(e.target.value)}/>
+                        <input type="text" placeholder="Year" value={startYear} onChange={(e) => dispatch(setReportFilter({startYear: e.target.value}))}/>
                     </div>
                 </div>
                 <div className="search-field search-field-range">
                     <label>End:</label>
                     <div className="input-range">
-                        <select value={endMonth} onChange={(e) => setEndMonth(e.target.value)}>
+                        <select value={endMonth} onChange={(e) => dispatch(setReportFilter({endMonth: e.target.value}))}>
                             <option value={''}>Month</option>
                             {months.map((month) => <option key={month.id} value={month.id}>{month.caption}</option>)}
                         </select>
-                        <input type="text" placeholder="Year" value={endYear} onChange={(e) => setEndYear(e.target.value)}/>
+                        <input type="text" placeholder="Year" value={endYear} onChange={(e) => dispatch(setReportFilter({endYear: e.target.value}))}/>
                     </div>
                 </div>
                 <div className="search-field">
                     <label>Options:</label>
                     <div className="checkbox-row">
-                        <input type="checkbox" checked={excludeNone} onChange={(e) => setExcludeNone(e.target.checked)}/>
+                        <input type="checkbox" checked={excludeNone} onChange={(e) => dispatch(setReportFilter({excludeNone: e.target.checked}))}/>
                         Exclude none
                     </div>
                 </div>
                 <div className="search-field">
                     <label>Report:</label>
-                    <select value={reportType} onChange={(e) => setReportType(e.target.value as ReportType)}>
+                    <select value={reportType} onChange={(e) => dispatch(setReportFilter({reportType: e.target.value as ReportType}))}>
                         {reportTypes.map((type) => <option key={type.id} value={type.id}>{type.caption}</option>)}
                     </select>
                 </div>
             </div>
             <div className="button-group">
+                <button className="filter-btn" onClick={setCurrentYear}>Current year</button>
+                <button className="filter-btn" onClick={setPreviousYear}>Previous year</button>
                 <button className="filter-btn" onClick={submit}>Submit</button>
             </div>
 
