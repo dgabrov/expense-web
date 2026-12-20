@@ -11,7 +11,7 @@ export interface ReportsStore {
     reportType: ReportType
 }
 
-const initialState : ReportsStore = {
+export const reportsInitialState : ReportsStore = {
     startMonth: '',
     startYear: '',
     endMonth: '',
@@ -27,7 +27,7 @@ const setReportFilterImpl = (store: ReportsStore, data: PayloadAction<Partial<Re
 
 export const reportsReducer = createSlice({
     name: 'reports',
-    initialState,
+    initialState: reportsInitialState,
     reducers: {
         setReportFilter: setReportFilterImpl,
     }

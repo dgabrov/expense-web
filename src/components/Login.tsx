@@ -47,7 +47,7 @@ export const Login = () => {
                 <label htmlFor="password">Password</label>
                 <input type="password" id="password" name="password" placeholder="Enter your password" value={password} onChange={changePassword}/>
 
-                <div className="login-button" onClick={triggerLogin}>Sign In</div>
+                <div className={'filter-btn top'} onClick={triggerLogin}>Sign In</div>
             </div>
         </div>
     )

@@ -531,7 +531,7 @@ table thead tr {
 }
 
 table thead td {
-  padding: 6px;
+  padding: 8px;
   font-weight: 600;
   text-align: left;
   font-size: 0.95rem;
@@ -752,4 +752,8 @@ textarea:focus {
 
 .filter-btn-red:active {
   transform: scale(0.98);
+}
+
+.top {
+  margin-top: 20px;
 }

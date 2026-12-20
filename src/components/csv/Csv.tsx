@@ -136,17 +136,19 @@ export const Csv = () => {
             </div>
 
 
-            <table>
-                <thead>
-                {showheader}
-                </thead>
-                <tbody>
-                {showData}
-                </tbody>
-            </table>
-            <div className="button-group">
-                <button className="filter-btn" onClick={removeSelected}>Remove</button>
-            </div>
+            {processData.length > 0 && <>
+                <table>
+                    <thead>
+                    {showheader}
+                    </thead>
+                    <tbody>
+                    {showData}
+                    </tbody>
+                </table>
+                <div className="button-group">
+                    <button className="filter-btn" onClick={removeSelected}>Remove</button>
+                </div>
+            </>}
 
         </div>
     )

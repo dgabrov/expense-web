@@ -22,7 +22,7 @@ export interface BusinessStore {
     transactionFilter: TransactionFilter
 }
 
-const initialState : BusinessStore = {
+export const businessInitialState : BusinessStore = {
     version: '',
     group: null,
     deleteTransactions: [],
@@ -101,7 +101,7 @@ const setSelectedTransactionsImpl = (store: BusinessStore, data: PayloadAction<s
 
 export const businessReducer = createSlice({
     name: 'business',
-    initialState,
+    initialState: businessInitialState,
     reducers: {
         setVersion: setVersionImpl,
         setGroup: setGroupImpl,

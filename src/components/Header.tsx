@@ -1,6 +1,6 @@
 import {useEffect, useState, type MouseEvent} from "react";
-import {useAppDispatch, useAppSelector} from "../reducer/store.ts";
-import {clear, filterExpiredErrors, setLocation} from "../reducer/header.ts";
+import {loggedOut, useAppDispatch, useAppSelector} from "../reducer/store.ts";
+import {filterExpiredErrors, setLocation} from "../reducer/header.ts";
 import {getServr} from "../server/servr.ts";
 import {Location} from "../data.ts";
 
@@ -21,7 +21,7 @@ export const Header = () => {
         e.preventDefault()
 
         try {
-            dispatch(clear())
+            dispatch(loggedOut())
 
             // attempt to log out on the server side, to delete the cookie
             await getServr().logout()

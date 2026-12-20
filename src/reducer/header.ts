@@ -7,7 +7,7 @@ export interface HeaderStore {
     errors: ErrorMessage[]
 }
 
-const initialState : HeaderStore = {
+export const headerInitialState : HeaderStore = {
     loggedUser: null,
     location: Location.login,
     errors: []
@@ -15,10 +15,6 @@ const initialState : HeaderStore = {
 
 const setLocationImpl = (store: HeaderStore, data: PayloadAction<string>)=> {
     store.location = data.payload;
-}
-
-const clearImpl = (): HeaderStore => {
-    return {...initialState}
 }
 
 const loggedUserImpl = (store: HeaderStore, data: PayloadAction<LoggedUser | null>) => {
@@ -41,10 +37,9 @@ const filterExpiredErrorsImpl = (store: HeaderStore) => {
 
 export const headerReducer = createSlice({
     name: 'header',
-    initialState,
+    initialState: headerInitialState,
     reducers: {
         setLocation: setLocationImpl,
-        clear: clearImpl,
         loggedUser: loggedUserImpl,
         addError: addErrorImpl,
         filterExpiredErrors: filterExpiredErrorsImpl,
@@ -53,7 +48,6 @@ export const headerReducer = createSlice({
 
 export const {
     setLocation,
-    clear,
     loggedUser,
     addError,
     filterExpiredErrors,
