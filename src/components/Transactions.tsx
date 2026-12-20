@@ -2,7 +2,7 @@ import {useAppDispatch, useAppSelector} from "../reducer/store.ts";
 import {setAssignTransactions, setDeleteTransactions, setEditTransaction, setSelectedTransactions, setTransactionFilter, setTransactions} from "../reducer/business.ts";
 import {useEffect, useState, type MouseEvent} from "react";
 import {Location} from "../data.ts";
-import type {Account, CompleteGroup, SearchData} from "../data.ts";
+import type {Account, CompleteGroup, SearchData, Transaction} from "../data.ts";
 import {getServr} from "../server/servr.ts";
 import {formatDate, getCategoryName, parseAmount, parseLongDate, processError} from "../util/util.ts";
 import {addError, setLocation} from "../reducer/header.ts";
@@ -78,6 +78,28 @@ export const Transactions = () => {
         dispatch(setTransactions(filteredTransactions))
     }
 
+    const duplicateTransactions = () => {
+        // group by account, date, amount and name (not the category); every member of a group with more than one entry is a duplicate
+        const groups = new Map<string, Transaction[]>()
+
+        for (const transaction of transactions) {
+            const key = JSON.stringify([transaction.accountId, transaction.date, transaction.amount.toFixed(2), transaction.name])
+            groups.set(key, [...(groups.get(key) ?? []), transaction])
+        }
+
+        const duplicates = [...groups.values()]
+            .filter((group) => group.length > 1)
+            .flat()
+
+        if (duplicates.length === 0) {
+            dispatch(addError('no duplicates found'))
+            return
+        }
+
+        // keep only the duplicates on screen, the selection itself stays as it is
+        dispatch(setTransactions(duplicates))
+    }
+
     const clear = () => {
         // only the list and the selection, the search fields stay as they are
         dispatch(setTransactions([]))
@@ -151,12 +173,17 @@ export const Transactions = () => {
             </div>
             <div className="button-group">
                 <button className="filter-btn" onClick={searchTransactions}>Search</button>
+                <span className="button-separator"/>
                 <button className="filter-btn" onClick={addTransaction}>Add</button>
-                <button className="filter-btn" onClick={selectUnassigned}>Unassigned</button>
+                <button className="filter-btn" onClick={removeTransactions}>Remove</button>
+                <span className="button-separator"/>
                 <button className="filter-btn" onClick={trimTransactions}>Trim</button>
                 <button className="filter-btn" onClick={clear}>Clear</button>
+                <span className="button-separator"/>
+                <button className="filter-btn" onClick={selectUnassigned}>Unassigned</button>
                 <button className="filter-btn" onClick={assignTransactions}>Assign</button>
-                <button className="filter-btn" onClick={removeTransactions}>Remove</button>
+                <span className="button-separator"/>
+                <button className="filter-btn" onClick={duplicateTransactions}>Duplicates</button>
             </div>
             <table>
                 <thead>

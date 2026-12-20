@@ -710,6 +710,14 @@ textarea:focus {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+/* thin vertical line between button sets */
+.button-separator {
+  width: 1px;
+  align-self: stretch;
+  background-color: #bbb;
 }
 
 .filter-btn {
